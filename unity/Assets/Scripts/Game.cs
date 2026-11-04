@@ -477,6 +477,7 @@ public class Game : MonoBehaviour
         UI.I.SetPowers();
     }
 
+    public bool ContinueWithAd;   // set when the game-over screen draws the button
     public void Continue()
     {
         if (State != St.Over || Continues <= 0) return;
@@ -493,8 +494,9 @@ public class Game : MonoBehaviour
             UI.I.CloseScreens(); UI.I.ShowHud(true);
             WebBridge.Gameplay(true);
         };
-        if (WebBridge.AdsAvailable) WebBridge.I.ShowRewarded(ok => { if (ok) go(); });
-        else go();
+        if (!ContinueWithAd) go();   // the button said free when it was drawn
+        else if (WebBridge.AdsAvailable) WebBridge.I.ShowRewarded(ok => { if (ok) go(); });
+        else UI.I.Toast("NO VIDEO READY YET");   // closing the ad early doesn't make the next tap free
     }
 
     void GameOver()

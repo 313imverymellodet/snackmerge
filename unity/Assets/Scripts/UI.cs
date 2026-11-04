@@ -403,9 +403,17 @@ public class UI : MonoBehaviour
                 Mobile.Vibrate(30); ShowMenu();
             }, 36);
             if (noAds) Btn(s, "NO ADS  " + Ads.RemoveAdsPrice, new Vector2(.5f, 0), new Vector2(180, 260), new Vector2(340, 110), Honey, Cocoa, Ads.BuyRemoveAds, 36);
-            bool restore = Ads.ShowRestoreButton, privacy = Ads.PrivacyOptionsRequired;
-            if (restore) Btn(s, "RESTORE", new Vector2(.5f, 0), new Vector2(privacy ? -160 : 0, 60), new Vector2(300, 70), Panel, Soft, Ads.RestorePurchases, 28);
-            if (privacy) Btn(s, "PRIVACY", new Vector2(.5f, 0), new Vector2(restore ? 160 : 0, 60), new Vector2(300, 70), Panel, Soft, Ads.ShowPrivacyOptions, 28);
+            // RESTORE (App Store only) / PRIVACY POLICY / AD CHOICES (EEA/UK only), spread across one row
+            var links = new System.Collections.Generic.List<(string label, System.Action act)>();
+            if (Ads.ShowRestoreButton) links.Add(("RESTORE", Ads.RestorePurchases));
+            links.Add(("PRIVACY POLICY", Ads.OpenPrivacyPolicy));
+            if (Ads.PrivacyOptionsRequired) links.Add(("AD CHOICES", Ads.ShowPrivacyOptions));
+            float linkX = -(links.Count - 1) * 160f;
+            foreach (var l in links)
+            {
+                Btn(s, l.label, new Vector2(.5f, 0), new Vector2(linkX, 60), new Vector2(300, 70), Panel, Soft, l.act, 28);
+                linkX += 320;
+            }
         }
         else
         {
@@ -486,6 +494,7 @@ public class UI : MonoBehaviour
         float y = 720;
         if (g.Continues > 0)
         {
+            g.ContinueWithAd = WebBridge.AdsAvailable;
             var c = Btn(s, WebBridge.AdsAvailable && !Ads.AdFree ? "CONTINUE  (AD)" : "CONTINUE", new Vector2(.5f, 0), new Vector2(0, y), new Vector2(700, 150), Mint, Color.white, () => g.Continue(), 56);
             StartCoroutine(Pulse(c.transform));
             y -= 175;

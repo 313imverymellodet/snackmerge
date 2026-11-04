@@ -29,7 +29,7 @@ KEEP COMING BACK
 
 MADE FOR PHONES
 • Plays offline, no account needed
-• No ads, no in-app purchases, no data collected
+• Optional video ads, and one purchase to remove them
 • Pauses itself when you leave the app
 • Sound and vibration can be turned off in the menu
 ```
