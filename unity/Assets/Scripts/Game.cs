@@ -45,6 +45,9 @@ public class Game : MonoBehaviour
     {
         I = this;
         Application.targetFrameRate = -1;
+        Mobile.Init();
+        Ads.Init();
+        Ads.Changed += () => { if (UI.I) UI.I.AdsChanged(); };
         QualitySettings.antiAliasing = 4; QualitySettings.pixelLightCount = 0;
 #if UNITY_WEBGL && !UNITY_EDITOR
         WebGLInput.captureAllKeyboardInput = false;
@@ -83,6 +86,7 @@ public class Game : MonoBehaviour
 
     // the jar keeps settling while you look away, so pause instead
     void OnApplicationFocus(bool f) { if (!f && State == St.Play && Time.timeScale > 0) UI.I.ShowPause(); }
+    void OnApplicationPause(bool p) { if (p && State == St.Play && Time.timeScale > 0) UI.I.ShowPause(); }
 
     public void Persist() { PlayerPrefs.SetString("sm_save", JsonUtility.ToJson(Save)); PlayerPrefs.Save(); }
 
@@ -473,6 +477,7 @@ public class Game : MonoBehaviour
         UI.I.SetPowers();
     }
 
+    public bool ContinueWithAd;   // set when the game-over screen draws the button
     public void Continue()
     {
         if (State != St.Over || Continues <= 0) return;
@@ -489,8 +494,9 @@ public class Game : MonoBehaviour
             UI.I.CloseScreens(); UI.I.ShowHud(true);
             WebBridge.Gameplay(true);
         };
-        if (WebBridge.AdsAvailable) WebBridge.I.ShowRewarded(ok => { if (ok) go(); });
-        else go();
+        if (!ContinueWithAd) go();   // the button said free when it was drawn
+        else if (WebBridge.AdsAvailable) WebBridge.I.ShowRewarded(ok => { if (ok) go(); });
+        else UI.I.Toast("NO VIDEO READY YET");   // closing the ad early doesn't make the next tap free
     }
 
     void GameOver()
